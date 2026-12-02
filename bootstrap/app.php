@@ -1,5 +1,7 @@
 <?php
 
+use App\Processes\NothingToUndoException;
+use App\Processes\StaleRevisionException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -18,4 +20,12 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        $exceptions->render(function (StaleRevisionException $exception) {
+            return response()->json(['message' => $exception->getMessage()], 409);
+        });
+
+        $exceptions->render(function (NothingToUndoException $exception) {
+            return response()->json(['message' => $exception->getMessage()], 422);
+        });
     })->create();
