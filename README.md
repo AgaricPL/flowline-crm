@@ -40,8 +40,8 @@ In local development the seeder creates `admin@example.com` with the password `p
 ## Try it
 
 - Admin panel: `http://localhost:8000/admin`
-- A customer's conversation: open a customer and choose **Show flow**, or go to `http://localhost:8000/flows/{customer}`
-- Processes: `http://localhost:8000/processes`
+- A customer's timeline: open a customer and choose **Show timeline**, or go to `http://localhost:8000/timeline/{customer}`
+- Diagrams (sales processes): `http://localhost:8000/processes`
 - Example files: `docs/examples/`
 - Format guide: `docs/process-format.md`
 

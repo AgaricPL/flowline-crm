@@ -24,7 +24,7 @@ final class ProcessImporter
     {
         $content = <<<'YAML'
 version: 1
-name: New process
+name: New diagram
 start: start
 steps:
   start:

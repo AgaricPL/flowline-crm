@@ -1,6 +1,6 @@
 @extends('layouts.canvas')
 
-@section('title', 'Processes')
+@section('title', 'Diagrams')
 
 @section('scripts')
     @vite('resources/js/process-upload.js')
@@ -9,11 +9,11 @@
 @section('content')
     <section class="page" data-process-upload>
         <header class="page__head">
-            <h1>Processes</h1>
+            <h1>Diagrams</h1>
             <div class="page__actions">
                 <form method="POST" action="{{ route('processes.blank') }}">
                     @csrf
-                    <button class="btn btn--primary" type="submit">New process</button>
+                    <button class="btn btn--primary" type="submit">New diagram</button>
                 </form>
                 <form method="POST" action="{{ route('processes.store') }}" enctype="multipart/form-data">
                     @csrf
@@ -27,7 +27,7 @@
         <div class="page__errors" data-upload-errors></div>
         <div class="page__card">
             @if ($processes->isEmpty())
-                <p class="page__empty">No processes yet. Start one, or import a YAML or JSON file.</p>
+                <p class="page__empty">No diagrams yet. Start one, or import a YAML or JSON file.</p>
             @else
                 <table class="page__table">
                     <thead>

@@ -14,6 +14,12 @@ class ProcessResource extends Resource
 {
     protected static ?string $model = Process::class;
 
+    protected static ?string $modelLabel = 'diagram';
+
+    protected static ?string $pluralModelLabel = 'diagrams';
+
+    protected static ?string $navigationLabel = 'Diagrams';
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
     public static function canCreate(): bool

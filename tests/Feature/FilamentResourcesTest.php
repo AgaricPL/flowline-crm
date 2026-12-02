@@ -4,18 +4,29 @@ use App\Filament\Resources\Customers\Pages\CreateCustomer;
 use App\Filament\Resources\Customers\Pages\ListCustomers;
 use App\Filament\Resources\Interactions\Pages\CreateInteraction;
 use App\Filament\Resources\Processes\Pages\ListProcesses;
+use App\Filament\Resources\Processes\ProcessResource;
 use App\Models\Customer;
 use App\Models\Process;
 use App\Models\User;
 
-it('lists customers with a show flow action', function () {
+it('lists customers with a show timeline action', function () {
     $this->actingAs(User::factory()->create());
 
     $customer = Customer::factory()->create();
 
     livewire(ListCustomers::class)
         ->assertCanSeeTableRecords([$customer])
-        ->assertTableActionExists('showFlow');
+        ->assertTableActionExists('showTimeline')
+        ->assertTableActionHasLabel('showTimeline', 'Show timeline')
+        ->assertTableActionHasUrl('showTimeline', route('timeline.show', $customer), $customer);
+});
+
+it('calls processes diagrams in the admin panel', function () {
+    $this->actingAs(User::factory()->create());
+
+    expect(ProcessResource::getNavigationLabel())->toBe('Diagrams')
+        ->and(ProcessResource::getModelLabel())->toBe('diagram')
+        ->and(ProcessResource::getPluralModelLabel())->toBe('diagrams');
 });
 
 it('creates an email interaction when the required meta is present', function () {
@@ -83,14 +94,14 @@ it('rejects a contact email that is not an email address', function () {
         ->assertHasFormErrors(['contacts.0.value']);
 });
 
-it('starts a blank process from the process list', function () {
+it('starts a blank diagram from the diagram list', function () {
     $this->actingAs(User::factory()->create());
 
     livewire(ListProcesses::class)
         ->callAction('createBlank')
         ->assertRedirect();
 
-    expect(Process::query()->sole()->name)->toBe('New process');
+    expect(Process::query()->sole()->name)->toBe('New diagram');
 });
 
 it('rejects an email interaction that is missing meta keys', function () {

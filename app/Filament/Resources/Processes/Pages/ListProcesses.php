@@ -15,7 +15,7 @@ class ListProcesses extends ListRecords
     {
         return [
             Action::make('createBlank')
-                ->label('New process')
+                ->label('New diagram')
                 ->action(function (Action $action): void {
                     $process = app(ProcessImporter::class)->createBlank();
                     $action->redirect(route('processes.edit', $process));

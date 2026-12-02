@@ -44,9 +44,9 @@ class CustomersTable
                 //
             ])
             ->recordActions([
-                Action::make('showFlow')
-                    ->label('Show flow')
-                    ->url(fn (Customer $record): string => route('flows.show', $record)),
+                Action::make('showTimeline')
+                    ->label('Show timeline')
+                    ->url(fn (Customer $record): string => route('timeline.show', $record)),
                 EditAction::make(),
             ])
             ->toolbarActions([

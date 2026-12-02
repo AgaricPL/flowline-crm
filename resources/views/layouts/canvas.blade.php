@@ -14,9 +14,9 @@
     @php
         $nav = [
             ['Dashboard', route('filament.admin.pages.dashboard'), request()->is('admin')],
-            ['Customers', route('filament.admin.resources.customers.index'), request()->is('admin/customers', 'admin/customers/*', 'flows', 'flows/*')],
+            ['Customers', route('filament.admin.resources.customers.index'), request()->is('admin/customers', 'admin/customers/*', 'timeline', 'timeline/*')],
             ['Interactions', route('filament.admin.resources.interactions.index'), request()->is('admin/interactions', 'admin/interactions/*')],
-            ['Processes', route('processes.index'), request()->is('processes', 'processes/*')],
+            ['Diagrams', route('processes.index'), request()->is('processes', 'processes/*')],
         ];
     @endphp
     <div class="app-shell">

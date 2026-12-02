@@ -107,11 +107,14 @@ it('redirects guests from the process list and rejects guest API calls', functio
     $this->putJson(route('processes.working-copy', 1), [])->assertUnauthorized();
 });
 
-it('renders the processes page without Filament assets', function () {
+it('renders the diagrams page without Filament assets', function () {
     $this->get(route('processes.index'))
         ->assertOk()
         ->assertSee('FlowLine')
-        ->assertSee('New process')
+        ->assertSee('<h1>Diagrams</h1>', false)
+        ->assertSee('New diagram')
+        ->assertDontSee('Processes')
+        ->assertDontSee('New process')
         ->assertDontSee('filament', false)
         ->assertDontSee('livewire', false);
 });
@@ -122,7 +125,7 @@ it('creates a blank process and exports it as YAML', function () {
 
     $process = Process::query()->sole();
 
-    expect($process->name)->toBe('New process')
+    expect($process->name)->toBe('New diagram')
         ->and($process->original_format->value)->toBe('yaml')
         ->and($process->currentVersion->source)->toBe('created')
         ->and($process->currentVersion->original_filename)->toBeNull()
@@ -131,8 +134,8 @@ it('creates a blank process and exports it as YAML', function () {
 
     $this->get(route('processes.export', ['process' => $process, 'format' => 'yaml']))
         ->assertOk()
-        ->assertHeader('content-disposition', 'attachment; filename="new-process.yaml"')
-        ->assertSee('New process', false)
+        ->assertHeader('content-disposition', 'attachment; filename="new-diagram.yaml"')
+        ->assertSee('New diagram', false)
         ->assertSee('type: end', false);
 });
 

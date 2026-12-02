@@ -1,10 +1,11 @@
 <?php
 
-use App\Http\Controllers\FlowController;
 use App\Http\Controllers\ProcessController;
 use App\Http\Controllers\ProcessEditorController;
 use App\Http\Controllers\ProcessExportController;
+use App\Http\Controllers\TimelineController;
 use App\Http\Controllers\WorkingCopyController;
+use App\Models\Customer;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth')->group(function () {
@@ -12,7 +13,8 @@ Route::middleware('auth')->group(function () {
         return view('welcome');
     });
 
-    Route::get('/flows/{customer}', [FlowController::class, 'show'])->name('flows.show');
+    Route::get('/timeline/{customer}', [TimelineController::class, 'show'])->name('timeline.show');
+    Route::get('/flows/{customer}', fn (Customer $customer) => redirect()->route('timeline.show', $customer, 301));
 
     Route::get('/processes', [ProcessController::class, 'index'])->name('processes.index');
     Route::post('/processes', [ProcessController::class, 'store'])->name('processes.store');
