@@ -95,6 +95,13 @@ it('reports the remaining field rules', function (array $data, string $message) 
         ]],
         "Wait step 'a' cannot have 'cases'.",
     ],
+    'condition with a channel' => [
+        ['version' => 1, 'name' => 'N', 'start' => 'a', 'steps' => [
+            'a' => ['type' => 'condition', 'title' => 'T', 'yes' => 'b', 'no' => 'b', 'channel' => 'email'],
+            'b' => ['type' => 'end', 'title' => 'Done'],
+        ]],
+        "Condition step 'a' cannot have 'channel'.",
+    ],
     'end with a duration' => [
         ['version' => 1, 'name' => 'N', 'start' => 'a', 'steps' => [
             'a' => ['type' => 'end', 'title' => 'Done', 'duration' => '2 days'],

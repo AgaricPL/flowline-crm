@@ -137,14 +137,14 @@ final class ProcessValidator
         }
 
         $allowed = match ($type) {
-            StepType::Action => ['next'],
+            StepType::Action => ['next', 'channel'],
             StepType::Condition => ['yes', 'no'],
             StepType::SwitchStep => ['cases'],
             StepType::Wait => ['next', 'duration'],
             StepType::End => [],
         };
 
-        foreach (array_diff(['next', 'yes', 'no', 'cases', 'duration'], $allowed) as $field) {
+        foreach (array_diff(['next', 'yes', 'no', 'cases', 'duration', 'channel'], $allowed) as $field) {
             if ($this->present($step[$field] ?? null)) {
                 $label = ucfirst($type->value);
                 $errors[] = $this->error("{$path}.{$field}", "{$label} step '{$key}' cannot have '{$field}'.");

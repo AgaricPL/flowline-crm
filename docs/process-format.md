@@ -23,13 +23,13 @@ Step keys use only lowercase letters, digits and underscores, and are not only d
 | `type` | yes | `action`, `condition`, `switch`, `wait` or `end`. |
 | `title` | yes | Plain-language description of the step. |
 | `description` | no | Extra detail. |
-| `channel` | no | `email`, `phone`, `sms` or `meeting`. |
+| `channel` | no, action only | `email`, `phone`, `sms` or `meeting`. |
 | `next` | action and wait | Key of the next step. |
 | `yes` / `no` | condition | Both branches are required. |
 | `cases` | switch | At least two `{ when, next }` items. |
 | `duration` | wait | A number and a unit, such as `5 days` or `2 hours`. |
 
-Loops are allowed. An `end` step has no link. A step may only use the links of its type: `next`, `yes` / `no`, `cases` and `duration` on any other type are errors.
+Loops are allowed. An `end` step has no link. A step may only use the fields of its type: `next`, `yes` / `no`, `cases`, `duration` or `channel` on any other type is an error.
 
 ## Step types
 
@@ -155,7 +155,7 @@ The same document as JSON is `docs/examples/offer-follow-up.json`.
 | Step '…' needs a 'duration' like '5 days'. | Add `duration`. |
 | Step '…' has duration '…'; write it like '5 days' or '2 hours'. | Use a number and a unit. |
 | End step '…' cannot have '…'. | Remove the link from an end step. |
-| Condition step '…' cannot have '…'. | A condition links only with `yes` and `no`. Remove `next`, `cases` or `duration`. The same message names an action, wait or switch step that has a field its type does not use. |
+| Condition step '…' cannot have '…'. | A condition links only with `yes` and `no`. Remove `next`, `cases`, `duration` or `channel`. The same message names an action, wait or switch step that has a field its type does not use. |
 | Step '…' has unknown field '…'. | Remove the field. |
 | The field '…' is not part of the format. | Remove the unknown root field. |
 | Step '…' is never reached from 'start'. | This is a warning. Link the step from the path that starts at `start`, or remove it. |
@@ -165,5 +165,5 @@ In the editor, an error line is marked in the gutter and listed as `Line N: mess
 ## Prompt for AI assistants
 
 ```text
-Write one FlowLine CRM process file in YAML only. Use version 1. Include name, start and steps. Step keys may contain only lowercase letters, digits and underscores, and must not be only digits. Each step has a type and a title. Types are action, condition, switch, wait and end. An action or a wait has next. A condition has both yes and no. A switch has at least two cases, and each case has when and next. A wait has a duration like "5 days" or "2 hours". An end has no link. Optional channel is email, phone, sms or meeting. Use at most 200 steps. Do not add fields that are not in this list: version, name, description, start, steps, type, title, description, channel, next, yes, no, cases, duration. Check that every next, yes, no and case next names an existing step, and that every step can be reached from start.
+Write one FlowLine CRM process file in YAML only. Use version 1. Include name, start and steps. Step keys may contain only lowercase letters, digits and underscores, and must not be only digits. Each step has a type and a title. Types are action, condition, switch, wait and end. An action or a wait has next. A condition has both yes and no. A switch has at least two cases, and each case has when and next. A wait has a duration like "5 days" or "2 hours". An end has no link. An action may have an optional channel: email, phone, sms or meeting. Use at most 200 steps. Do not add fields that are not in this list: version, name, description, start, steps, type, title, description, channel, next, yes, no, cases, duration. Check that every next, yes, no and case next names an existing step, and that every step can be reached from start.
 ```

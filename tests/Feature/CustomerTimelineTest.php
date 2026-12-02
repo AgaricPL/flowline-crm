@@ -113,6 +113,14 @@ it('orders equal times by id', function () {
     ]);
 });
 
+it('asks the database for time order with id as the tie-break', function () {
+    // SQLite returns ties in id order anyway, so pin the query itself for MySQL and PostgreSQL.
+    expect($this->customer->interactions()->toBase()->orders)->toBe([
+        ['column' => 'occurred_at', 'direction' => 'asc'],
+        ['column' => 'id', 'direction' => 'asc'],
+    ]);
+});
+
 it('draws nothing for a customer without interactions', function () {
     expect(CustomerTimeline::graph($this->customer))->toBe(['nodes' => [], 'edges' => []]);
 });
