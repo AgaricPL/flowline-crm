@@ -103,12 +103,13 @@ it('treats calls, sms and meetings by direction', function () {
 });
 
 it('orders equal times by id', function () {
-    $a = timelineMessage($this->customer, 'outbound', '2026-11-01 10:00');
-    $b = timelineMessage($this->customer, 'outbound', '2026-11-01 10:00');
+    // Created in reverse id order, so insertion order alone would put them the wrong way round.
+    $later = timelineMessage($this->customer, 'outbound', '2026-11-01 10:00', ['id' => 20]);
+    $earlier = timelineMessage($this->customer, 'outbound', '2026-11-01 10:00', ['id' => 10]);
 
     expect(timelineEdges(CustomerTimeline::graph($this->customer)))->toBe([
-        ($this->node)($a).'>'.($this->node)($b),
-        ($this->node)($b).'>'.($this->turn)(1),
+        ($this->node)($earlier).'>'.($this->node)($later),
+        ($this->node)($later).'>'.($this->turn)(1),
     ]);
 });
 

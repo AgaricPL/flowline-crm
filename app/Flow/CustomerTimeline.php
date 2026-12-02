@@ -17,7 +17,8 @@ final class CustomerTimeline
      */
     public static function graph(Customer $customer): array
     {
-        $interactions = $customer->interactions()->orderBy('occurred_at')->orderBy('id')->get()->values();
+        // interactions() already orders by occurred_at, then id.
+        $interactions = $customer->interactions()->get()->values();
         $cards = [];
 
         foreach (BlockGraph::fromBlocks($interactions)['nodes'] as $node) {

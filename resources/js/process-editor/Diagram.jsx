@@ -30,12 +30,13 @@ function keyOf(id) {
     return typeof id === 'string' && id.startsWith('step-') ? id.slice(5) : null;
 }
 
-function sourceHandle(label) {
-    if (label === 'yes' || label === 'no') {
-        return label;
+// The handle depends on the source step's type: a switch case may itself be called "yes" or "no".
+function sourceHandle(sourceType, label) {
+    if (sourceType === 'condition') {
+        return label === 'yes' || label === 'no' ? label : null;
     }
 
-    return label ? 'case' : 'next';
+    return sourceType === 'switch' ? 'case' : 'next';
 }
 
 function layoutSignature(layout) {
@@ -98,10 +99,10 @@ export function Diagram({ graph, layout, drawable, selectedKey, document, onSele
             data: { ...node, isStart: node.is_start, selected: node.key === selectedKey },
             position: saved[node.id] ?? { x: 0, y: 0 },
         }));
-        const nextEdges = toFlowEdges(shown.edges).map((edge) => ({
-            ...edge,
-            sourceHandle: sourceHandle(edge.label),
-        }));
+        const typeOf = Object.fromEntries(shown.nodes.map((node) => [node.id, node.type]));
+        const nextEdges = toFlowEdges(shown.edges)
+            .map((edge) => ({ ...edge, sourceHandle: sourceHandle(typeOf[edge.source], edge.label) }))
+            .filter((edge) => edge.sourceHandle !== null);
 
         const remember = (laidOut) => {
             const positions = {};
