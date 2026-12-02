@@ -15,7 +15,7 @@ it('shows a customer flow without Filament assets', function () {
     $this->get(route('flows.show', $customer))
         ->assertOk()
         ->assertSee('id="flow-root"', false)
-        ->assertSee("customer-{$customer->id}", false)
+        ->assertSee("customer-{$customer->id}-turn-1", false)
         ->assertDontSee('filament', false)
         ->assertDontSee('livewire', false);
 });
