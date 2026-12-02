@@ -107,7 +107,12 @@ export function connectStep(document, sourceKey, handle, targetKey) {
 
     const step = document.steps[sourceKey];
 
-    if (step.type === 'condition' && (handle === 'yes' || handle === 'no')) {
+    if (step.type === 'condition') {
+        // A condition links only through yes and no; any other handle must not add a 'next'.
+        if (handle !== 'yes' && handle !== 'no') {
+            return document;
+        }
+
         let next = setLink(document, sourceKey, handle, targetKey);
         const other = handle === 'yes' ? 'no' : 'yes';
 

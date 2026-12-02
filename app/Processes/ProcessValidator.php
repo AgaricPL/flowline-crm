@@ -136,13 +136,22 @@ final class ProcessValidator
             return $errors;
         }
 
-        if ($type === StepType::End) {
-            foreach (['next', 'yes', 'no', 'cases'] as $field) {
-                if ($this->present($step[$field] ?? null)) {
-                    $errors[] = $this->error("{$path}.{$field}", "End step '{$key}' cannot have '{$field}'.");
-                }
-            }
+        $allowed = match ($type) {
+            StepType::Action => ['next'],
+            StepType::Condition => ['yes', 'no'],
+            StepType::SwitchStep => ['cases'],
+            StepType::Wait => ['next', 'duration'],
+            StepType::End => [],
+        };
 
+        foreach (array_diff(['next', 'yes', 'no', 'cases', 'duration'], $allowed) as $field) {
+            if ($this->present($step[$field] ?? null)) {
+                $label = ucfirst($type->value);
+                $errors[] = $this->error("{$path}.{$field}", "{$label} step '{$key}' cannot have '{$field}'.");
+            }
+        }
+
+        if ($type === StepType::End) {
             return $errors;
         }
 

@@ -46,6 +46,61 @@ it('reports the remaining field rules', function (array $data, string $message) 
         ]],
         "End step 'a' cannot have 'next'.",
     ],
+    'condition with next' => [
+        ['version' => 1, 'name' => 'N', 'start' => 'a', 'steps' => [
+            'a' => ['type' => 'condition', 'title' => 'T', 'yes' => 'b', 'no' => 'b', 'next' => 'b'],
+            'b' => ['type' => 'end', 'title' => 'Done'],
+        ]],
+        "Condition step 'a' cannot have 'next'.",
+    ],
+    'condition with cases' => [
+        ['version' => 1, 'name' => 'N', 'start' => 'a', 'steps' => [
+            'a' => ['type' => 'condition', 'title' => 'T', 'yes' => 'b', 'no' => 'b', 'cases' => [['when' => 'X', 'next' => 'b']]],
+            'b' => ['type' => 'end', 'title' => 'Done'],
+        ]],
+        "Condition step 'a' cannot have 'cases'.",
+    ],
+    'switch with next' => [
+        ['version' => 1, 'name' => 'N', 'start' => 'a', 'steps' => [
+            'a' => ['type' => 'switch', 'title' => 'T', 'next' => 'b', 'cases' => [['when' => 'X', 'next' => 'b'], ['when' => 'Y', 'next' => 'b']]],
+            'b' => ['type' => 'end', 'title' => 'Done'],
+        ]],
+        "Switch step 'a' cannot have 'next'.",
+    ],
+    'switch with yes' => [
+        ['version' => 1, 'name' => 'N', 'start' => 'a', 'steps' => [
+            'a' => ['type' => 'switch', 'title' => 'T', 'yes' => 'b', 'cases' => [['when' => 'X', 'next' => 'b'], ['when' => 'Y', 'next' => 'b']]],
+            'b' => ['type' => 'end', 'title' => 'Done'],
+        ]],
+        "Switch step 'a' cannot have 'yes'.",
+    ],
+    'action with no' => [
+        ['version' => 1, 'name' => 'N', 'start' => 'a', 'steps' => [
+            'a' => ['type' => 'action', 'title' => 'T', 'next' => 'b', 'no' => 'b'],
+            'b' => ['type' => 'end', 'title' => 'Done'],
+        ]],
+        "Action step 'a' cannot have 'no'.",
+    ],
+    'action with duration' => [
+        ['version' => 1, 'name' => 'N', 'start' => 'a', 'steps' => [
+            'a' => ['type' => 'action', 'title' => 'T', 'next' => 'b', 'duration' => '2 days'],
+            'b' => ['type' => 'end', 'title' => 'Done'],
+        ]],
+        "Action step 'a' cannot have 'duration'.",
+    ],
+    'wait with cases' => [
+        ['version' => 1, 'name' => 'N', 'start' => 'a', 'steps' => [
+            'a' => ['type' => 'wait', 'title' => 'T', 'duration' => '2 days', 'next' => 'b', 'cases' => [['when' => 'X', 'next' => 'b']]],
+            'b' => ['type' => 'end', 'title' => 'Done'],
+        ]],
+        "Wait step 'a' cannot have 'cases'.",
+    ],
+    'end with a duration' => [
+        ['version' => 1, 'name' => 'N', 'start' => 'a', 'steps' => [
+            'a' => ['type' => 'end', 'title' => 'Done', 'duration' => '2 days'],
+        ]],
+        "End step 'a' cannot have 'duration'.",
+    ],
     'unknown field' => [
         ['version' => 1, 'name' => 'N', 'start' => 'a', 'steps' => [
             'a' => ['type' => 'end', 'title' => 'Done', 'color' => 'red'],

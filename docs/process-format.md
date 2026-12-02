@@ -29,7 +29,7 @@ Step keys use only lowercase letters, digits and underscores, and are not only d
 | `cases` | switch | At least two `{ when, next }` items. |
 | `duration` | wait | A number and a unit, such as `5 days` or `2 hours`. |
 
-Loops are allowed. An `end` step has no link.
+Loops are allowed. An `end` step has no link. A step may only use the links of its type: `next`, `yes` / `no`, `cases` and `duration` on any other type are errors.
 
 ## Step types
 
@@ -155,6 +155,7 @@ The same document as JSON is `docs/examples/offer-follow-up.json`.
 | Step '…' needs a 'duration' like '5 days'. | Add `duration`. |
 | Step '…' has duration '…'; write it like '5 days' or '2 hours'. | Use a number and a unit. |
 | End step '…' cannot have '…'. | Remove the link from an end step. |
+| Condition step '…' cannot have '…'. | A condition links only with `yes` and `no`. Remove `next`, `cases` or `duration`. The same message names an action, wait or switch step that has a field its type does not use. |
 | Step '…' has unknown field '…'. | Remove the field. |
 | The field '…' is not part of the format. | Remove the unknown root field. |
 | Step '…' is never reached from 'start'. | This is a warning. Link the step from the path that starts at `start`, or remove it. |
