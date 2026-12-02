@@ -1,0 +1,11 @@
+version: 1
+name: "Unknown next"
+start: first
+steps:
+  first:
+    type: action
+    title: "Send the offer"
+    next: call_back
+  done:
+    type: end
+    title: "Done"
