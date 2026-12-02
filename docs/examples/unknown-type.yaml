@@ -1,0 +1,11 @@
+version: 1
+name: "Unknown type"
+start: first
+steps:
+  first:
+    type: email
+    title: "Send"
+    next: done
+  done:
+    type: end
+    title: "Done"
