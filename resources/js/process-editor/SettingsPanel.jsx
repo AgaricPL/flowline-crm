@@ -9,14 +9,14 @@ export function SettingsPanel({ document, onChange }) {
                 Name
                 <input
                     value={document.name ?? ''}
-                    onChange={(event) => onChange(update(document, { name: event.target.value }))}
+                    onChange={(event) => onChange(update(document, { name: event.target.value }), { immediate: false })}
                 />
             </label>
             <label>
                 Description
                 <input
                     value={document.description ?? ''}
-                    onChange={(event) => onChange(update(document, { description: event.target.value }))}
+                    onChange={(event) => onChange(update(document, { description: event.target.value }), { immediate: false })}
                 />
             </label>
             <label>

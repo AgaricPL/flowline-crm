@@ -22,8 +22,7 @@ class ProcessesTable
             ->recordActions([
                 Action::make('openEditor')
                     ->label('Open editor')
-                    ->url(fn (Process $record): string => route('processes.edit', $record))
-                    ->openUrlInNewTab(),
+                    ->url(fn (Process $record): string => route('processes.edit', $record)),
                 DeleteAction::make(),
             ]);
     }

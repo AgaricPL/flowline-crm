@@ -8,6 +8,7 @@ use App\Processes\CheckResult;
 use App\Processes\ProcessImporter;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 
 class ProcessController extends Controller
 {
@@ -42,5 +43,10 @@ class ProcessController extends Controller
         return response()->json([
             'redirect' => route('processes.edit', $result),
         ], 201);
+    }
+
+    public function storeBlank(ProcessImporter $importer): RedirectResponse
+    {
+        return redirect()->route('processes.edit', $importer->createBlank());
     }
 }

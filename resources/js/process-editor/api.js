@@ -12,7 +12,15 @@ export function createClient(endpoints, csrfToken, initialRevisionId) {
         return run;
     }
 
-    async function send(url, body, { empty = false } = {}) {
+    let layoutTimer = null;
+    let layoutDraft = null;
+    let layoutDirty = false;
+
+    function layoutBody(positions) {
+        return JSON.stringify({ positions, base_revision_id: revisionId });
+    }
+
+    async function send(url, body, { empty = false, keepalive = false } = {}) {
         const delays = [1000, 2000, 5000, 10000];
         let attempt = 0;
 
@@ -26,6 +34,7 @@ export function createClient(endpoints, csrfToken, initialRevisionId) {
                         'X-CSRF-TOKEN': csrfToken,
                     },
                     body: JSON.stringify({ ...body, base_revision_id: revisionId }),
+                    keepalive,
                 });
 
                 if (response.status === 409) {
@@ -110,7 +119,62 @@ export function createClient(endpoints, csrfToken, initialRevisionId) {
         reset() {
             return enqueue(() => send(endpoints.reset, {}));
         },
+        queueLayout(positions) {
+            layoutDraft = positions;
+            layoutDirty = true;
+            clearTimeout(layoutTimer);
+            layoutTimer = setTimeout(() => {
+                layoutDirty = false;
+                enqueue(() => send(endpoints.layout, { positions: layoutDraft }, { empty: true })).catch(() => undefined);
+            }, 20000);
+        },
+        takeLayout() {
+            clearTimeout(layoutTimer);
+
+            if (!layoutDirty) {
+                return undefined;
+            }
+
+            layoutDirty = false;
+
+            return layoutDraft;
+        },
+        flushDocument(document) {
+            fetch(endpoints.workingCopy, {
+                method: 'PUT',
+                headers: {
+                    Accept: 'application/json',
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken,
+                },
+                body: JSON.stringify({ document, base_revision_id: revisionId }),
+                keepalive: true,
+            });
+        },
+        flushLayout() {
+            clearTimeout(layoutTimer);
+
+            if (!layoutDirty) {
+                return;
+            }
+
+            layoutDirty = false;
+            fetch(endpoints.layout, {
+                method: 'PUT',
+                headers: {
+                    Accept: 'application/json',
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken,
+                },
+                body: layoutBody(layoutDraft),
+                keepalive: true,
+            });
+        },
         saveLayout(positions) {
+            clearTimeout(layoutTimer);
+            layoutDraft = positions;
+            layoutDirty = false;
+
             return enqueue(() => send(endpoints.layout, { positions }, { empty: true }));
         },
     };

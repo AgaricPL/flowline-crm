@@ -1,22 +1,32 @@
-const form = document.querySelector('[data-process-upload]');
+const root = document.querySelector('[data-process-upload]');
 
-if (form instanceof HTMLFormElement) {
-    const input = form.querySelector('input[type="file"]');
-    const errors = form.querySelector('[data-upload-errors]');
+if (root instanceof HTMLElement) {
+    const form = root.querySelector('form[enctype]');
+    const input = root.querySelector('input[type="file"]');
+    const errors = root.querySelector('[data-upload-errors]');
 
-    form.addEventListener('dragover', (event) => {
+    root.addEventListener('dragover', (event) => {
         event.preventDefault();
     });
 
-    form.addEventListener('drop', (event) => {
+    root.addEventListener('drop', (event) => {
         event.preventDefault();
 
         if (input instanceof HTMLInputElement && event.dataTransfer?.files?.[0]) {
             input.files = event.dataTransfer.files;
+            form?.requestSubmit();
         }
     });
 
-    form.addEventListener('submit', async (event) => {
+    if (input instanceof HTMLInputElement && form instanceof HTMLFormElement) {
+        input.addEventListener('change', () => {
+            if (input.files?.length) {
+                form.requestSubmit();
+            }
+        });
+    }
+
+    form?.addEventListener('submit', async (event) => {
         event.preventDefault();
 
         const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '';
@@ -46,10 +56,6 @@ function renderErrors(container, body) {
     }
 
     container.replaceChildren();
-    const title = document.createElement('p');
-    title.textContent = body.message ?? '';
-    container.append(title);
-
     const lines = [];
 
     if (Array.isArray(body.errors)) {
@@ -58,10 +64,14 @@ function renderErrors(container, body) {
         }
     } else if (body.errors && typeof body.errors === 'object') {
         for (const messages of Object.values(body.errors)) {
-            for (const message of messages) {
+            for (const message of [].concat(messages)) {
                 lines.push(message);
             }
         }
+    }
+
+    if (lines.length === 0 && body.message) {
+        lines.push(body.message);
     }
 
     for (const line of lines) {

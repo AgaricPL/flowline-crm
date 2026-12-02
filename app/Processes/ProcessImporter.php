@@ -4,6 +4,7 @@ namespace App\Processes;
 
 use App\Models\Process;
 use Illuminate\Support\Facades\DB;
+use RuntimeException;
 
 final class ProcessImporter
 {
@@ -16,15 +17,51 @@ final class ProcessImporter
             return $check;
         }
 
-        return DB::transaction(function () use ($content, $originalFilename, $format, $check): Process {
+        return $this->persist($content, $format, $check->data, 'upload', $originalFilename, 'upload');
+    }
+
+    public function createBlank(): Process
+    {
+        $content = <<<'YAML'
+version: 1
+name: New process
+start: start
+steps:
+  start:
+    type: end
+    title: Start
+
+YAML;
+        $format = ProcessFormat::Yaml;
+        $check = (new ProcessChecker)->check($content, $format);
+
+        if (! $check->isValid() || ! is_array($check->data)) {
+            throw new RuntimeException('The blank process template is invalid.');
+        }
+
+        return $this->persist($content, $format, $check->data, 'created', null, 'create');
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private function persist(
+        string $content,
+        ProcessFormat $format,
+        array $data,
+        string $source,
+        ?string $originalFilename,
+        string $origin,
+    ): Process {
+        return DB::transaction(function () use ($content, $format, $data, $source, $originalFilename, $origin): Process {
             $process = Process::query()->create([
-                'name' => (string) $check->data['name'],
+                'name' => (string) $data['name'],
                 'original_format' => $format,
             ]);
 
             $version = $process->versions()->create([
                 'version' => 1,
-                'source' => 'upload',
+                'source' => $source,
                 'original_filename' => $originalFilename,
                 'content' => $content,
                 'checksum' => hash('sha256', $content),
@@ -34,7 +71,7 @@ final class ProcessImporter
                 'seq' => 1,
                 'content' => $content,
                 'is_valid' => true,
-                'origin' => 'upload',
+                'origin' => $origin,
             ]);
 
             $process->update([

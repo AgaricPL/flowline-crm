@@ -110,6 +110,37 @@ it('redirects guests from the process list and rejects guest API calls', functio
 it('renders the processes page without Filament assets', function () {
     $this->get(route('processes.index'))
         ->assertOk()
+        ->assertSee('FlowLine')
+        ->assertSee('New process')
         ->assertDontSee('filament', false)
         ->assertDontSee('livewire', false);
+});
+
+it('creates a blank process and exports it as YAML', function () {
+    $this->post(route('processes.blank'))
+        ->assertRedirect();
+
+    $process = Process::query()->sole();
+
+    expect($process->name)->toBe('New process')
+        ->and($process->original_format->value)->toBe('yaml')
+        ->and($process->currentVersion->source)->toBe('created')
+        ->and($process->currentVersion->original_filename)->toBeNull()
+        ->and($process->workingRevision->origin)->toBe('create')
+        ->and($process->workingRevision->is_valid)->toBeTrue();
+
+    $this->get(route('processes.export', ['process' => $process, 'format' => 'yaml']))
+        ->assertOk()
+        ->assertHeader('content-disposition', 'attachment; filename="new-process.yaml"')
+        ->assertSee('New process', false)
+        ->assertSee('type: end', false);
+});
+
+it('rejects an upload without a file', function () {
+    $this->postJson(route('processes.store'), [])
+        ->assertUnprocessable()
+        ->assertJsonCount(1, 'errors.file')
+        ->assertJsonPath('errors.file.0', 'The file field is required.');
+
+    expect(Process::query()->count())->toBe(0);
 });

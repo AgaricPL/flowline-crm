@@ -4,25 +4,87 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', config('app.name'))</title>
+    <title>@yield('title', 'FlowLine')</title>
+    <link rel="preconnect" href="https://fonts.bunny.net">
+    <link href="https://fonts.bunny.net/css?family=inter-variable:400,500,600" rel="stylesheet">
     @vite(['resources/css/canvas.css'])
     @yield('scripts')
 </head>
 <body class="canvas-body">
-    <header class="canvas-bar">
-        <a class="canvas-bar__brand" href="{{ url('/') }}">{{ config('app.name') }}</a>
-        <nav class="canvas-bar__nav">
-            <a href="{{ url('/admin/customers') }}">Customers</a>
-            <a href="{{ url('/processes') }}">Processes</a>
-        </nav>
-        <span class="canvas-bar__user">{{ auth()->user()->name }}</span>
-        <form method="POST" action="{{ route('filament.admin.auth.logout') }}">
-            @csrf
-            <button type="submit">Log out</button>
-        </form>
-    </header>
-    <main class="canvas-main">
-        @yield('content')
-    </main>
+    @php
+        $nav = [
+            ['Dashboard', route('filament.admin.pages.dashboard'), request()->is('admin')],
+            ['Customers', route('filament.admin.resources.customers.index'), request()->is('admin/customers', 'admin/customers/*', 'flows', 'flows/*')],
+            ['Interactions', route('filament.admin.resources.interactions.index'), request()->is('admin/interactions', 'admin/interactions/*')],
+            ['Processes', route('processes.index'), request()->is('processes', 'processes/*')],
+        ];
+    @endphp
+    <div class="app-shell">
+        <aside class="app-side">
+            <button type="button" class="app-side__toggle" data-menu-toggle aria-expanded="true">Hide menu</button>
+            <a class="app-side__brand" href="{{ route('filament.admin.pages.dashboard') }}">FlowLine</a>
+            <nav class="app-side__nav" aria-label="Sections">
+                @foreach ($nav as [$label, $href, $active])
+                    <a href="{{ $href }}" @class(['is-active' => $active]) @if ($active) aria-current="page" @endif>{{ $label }}</a>
+                @endforeach
+            </nav>
+            <div class="app-side__foot">
+                <p class="app-side__user">{{ auth()->user()->name }}</p>
+                <form method="POST" action="{{ route('filament.admin.auth.logout') }}">
+                    @csrf
+                    <button type="submit">Log out</button>
+                </form>
+            </div>
+        </aside>
+        <div class="app-main">
+            <nav class="app-topnav" aria-label="Sections">
+                @foreach ($nav as [$label, $href, $active])
+                    <a href="{{ $href }}" @class(['is-active' => $active]) @if ($active) aria-current="page" @endif>{{ $label }}</a>
+                @endforeach
+            </nav>
+            <main class="canvas-main">
+                @yield('content')
+            </main>
+        </div>
+    </div>
+    <script>
+        (() => {
+            const shell = document.querySelector('.app-shell');
+            const button = document.querySelector('[data-menu-toggle]');
+            const key = 'flowline-menu';
+
+            if (!shell || !button) {
+                return;
+            }
+
+            const paint = () => {
+                const closed = shell.classList.contains('is-menu-closed');
+                button.setAttribute('aria-expanded', closed ? 'false' : 'true');
+                button.setAttribute('aria-label', closed ? 'Show menu' : 'Hide menu');
+                button.textContent = closed ? 'Menu' : 'Hide';
+            };
+
+            try {
+                if (sessionStorage.getItem(key) === 'closed') {
+                    shell.classList.add('is-menu-closed');
+                }
+            } catch (error) {
+                // Private browsing can block storage; the menu stays open.
+            }
+
+            paint();
+            button.addEventListener('click', () => {
+                shell.classList.toggle('is-menu-closed');
+
+                try {
+                    sessionStorage.setItem(key, shell.classList.contains('is-menu-closed') ? 'closed' : 'open');
+                } catch (error) {
+                    // Keep the toggle working when storage is blocked.
+                }
+
+                paint();
+            });
+        })();
+    </script>
 </body>
 </html>

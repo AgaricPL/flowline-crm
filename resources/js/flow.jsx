@@ -30,7 +30,7 @@ function FlowCanvas({ graph }) {
 
     return (
         <div className="flow-canvas">
-            <button type="button" className="flow-canvas__layout" onClick={() => setPositions({})}>
+            <button type="button" className="btn flow-canvas__layout" onClick={() => setPositions({})}>
                 Auto-layout
             </button>
             <ReactFlow

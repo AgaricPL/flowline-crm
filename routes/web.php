@@ -16,6 +16,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/processes', [ProcessController::class, 'index'])->name('processes.index');
     Route::post('/processes', [ProcessController::class, 'store'])->name('processes.store');
+    Route::post('/processes/blank', [ProcessController::class, 'storeBlank'])->name('processes.blank');
     Route::get('/processes/{process}/export', ProcessExportController::class)->name('processes.export');
     Route::put('/processes/{process}/working-copy', [WorkingCopyController::class, 'update'])->name('processes.working-copy');
     Route::post('/processes/{process}/undo', [WorkingCopyController::class, 'undo'])->name('processes.undo');
