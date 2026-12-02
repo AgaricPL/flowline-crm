@@ -22,5 +22,9 @@ class DatabaseSeeder extends Seeder
                 ['name' => 'Demo Admin', 'password' => Hash::make('password')],
             );
         }
+
+        if (! app()->environment('production')) {
+            $this->call(DemoCrmSeeder::class);
+        }
     }
 }
