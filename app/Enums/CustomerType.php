@@ -2,7 +2,9 @@
 
 namespace App\Enums;
 
-enum CustomerType: string
+use Filament\Support\Contracts\HasLabel;
+
+enum CustomerType: string implements HasLabel
 {
     case Business = 'business';
     case Individual = 'individual';
@@ -13,5 +15,10 @@ enum CustomerType: string
             self::Business => 'Business',
             self::Individual => 'Individual',
         };
+    }
+
+    public function getLabel(): string
+    {
+        return $this->label();
     }
 }

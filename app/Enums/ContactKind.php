@@ -2,7 +2,9 @@
 
 namespace App\Enums;
 
-enum ContactKind: string
+use Filament\Support\Contracts\HasLabel;
+
+enum ContactKind: string implements HasLabel
 {
     case Email = 'email';
     case Phone = 'phone';
@@ -13,5 +15,10 @@ enum ContactKind: string
             self::Email => 'Email',
             self::Phone => 'Phone',
         };
+    }
+
+    public function getLabel(): string
+    {
+        return $this->label();
     }
 }

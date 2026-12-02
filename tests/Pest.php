@@ -1,7 +1,14 @@
 <?php
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Features\SupportTesting\Testable;
+use Livewire\Livewire;
 use Tests\TestCase;
+
+function livewire(string $name, array $params = []): Testable
+{
+    return Livewire::test($name, $params);
+}
 
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)

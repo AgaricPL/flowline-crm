@@ -2,7 +2,9 @@
 
 namespace App\Enums;
 
-enum InteractionType: string
+use Filament\Support\Contracts\HasLabel;
+
+enum InteractionType: string implements HasLabel
 {
     case Email = 'email';
     case Phone = 'phone';
@@ -17,5 +19,10 @@ enum InteractionType: string
             self::Sms => 'SMS',
             self::Meeting => 'Meeting',
         };
+    }
+
+    public function getLabel(): string
+    {
+        return $this->label();
     }
 }

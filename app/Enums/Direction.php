@@ -2,7 +2,9 @@
 
 namespace App\Enums;
 
-enum Direction: string
+use Filament\Support\Contracts\HasLabel;
+
+enum Direction: string implements HasLabel
 {
     case Outbound = 'outbound';
     case Inbound = 'inbound';
@@ -13,5 +15,10 @@ enum Direction: string
             self::Outbound => 'Outbound',
             self::Inbound => 'Inbound',
         };
+    }
+
+    public function getLabel(): string
+    {
+        return $this->label();
     }
 }
