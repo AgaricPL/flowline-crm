@@ -2,6 +2,18 @@ import ELK from 'elkjs/lib/elk.bundled.js';
 
 const elk = new ELK();
 
+export function nodeSize(data = {}) {
+    if (data.kind === 'customer-turn') {
+        return { width: 120, height: 44 };
+    }
+
+    if (data.key && (data.type === 'condition' || data.type === 'switch')) {
+        return { width: 280, height: 180 };
+    }
+
+    return { width: 220, height: 110 };
+}
+
 export async function layoutGraph(nodes, edges, { positions = {} } = {}) {
     const laidOut = await elk.layout({
         id: 'root',
@@ -13,8 +25,7 @@ export async function layoutGraph(nodes, edges, { positions = {} } = {}) {
         },
         children: nodes.map((node) => ({
             id: node.id,
-            width: 220,
-            height: 110,
+            ...nodeSize(node.data),
         })),
         edges: edges.map((edge) => ({
             id: edge.id,

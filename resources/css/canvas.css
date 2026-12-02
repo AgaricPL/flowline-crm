@@ -382,45 +382,124 @@ body {
     outline: 2px solid #0f766e;
 }
 
-.block-card--gate {
+.block-card--diamond {
     position: relative;
     border: 0;
     border-radius: 0;
     outline: none;
+    padding: 0;
     background: transparent;
-    min-height: 156px;
-    padding: 2.7rem 2.5rem 1.15rem;
+    color: #fafaf9;
     text-align: center;
 }
 
-.block-card--gate.block-card--selected,
-.block-card--gate.block-card--error {
+.block-card--diamond.block-card--selected,
+.block-card--diamond.block-card--error {
     outline: none;
 }
 
-.block-card--gate::before {
-    content: "";
+.block-card__shape {
     position: absolute;
     inset: 0;
-    z-index: 0;
-    background: #292524;
-    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    width: 100%;
+    height: 100%;
+    overflow: visible;
 }
 
-.block-card--gate.block-card--selected::before {
-    filter: drop-shadow(0 0 1px #0f766e) drop-shadow(0 0 2px #0f766e);
+.block-card__shape polygon {
+    fill: #292524;
+    stroke: #57534e;
+    stroke-width: 2;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
 }
 
-.block-card--gate.block-card--error::before {
-    filter: drop-shadow(0 0 1px #dc2626) drop-shadow(0 0 2px #dc2626);
+.block-card--diamond.block-card--selected .block-card__shape polygon {
+    stroke: #0f766e;
+    stroke-width: 3;
 }
 
-.block-card--gate > *:not(.react-flow__handle) {
-    position: relative;
-    z-index: 1;
+.block-card--diamond.block-card--error .block-card__shape polygon {
+    stroke: #dc2626;
+    stroke-width: 3;
 }
 
-.block-card--gate .react-flow__handle {
+.block-card--diamond.block-card--ghost {
+    opacity: 0.55;
+}
+
+.block-card--diamond.block-card--ghost .block-card__shape polygon {
+    stroke-dasharray: 6 4;
+}
+
+.block-card__diamond-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.15rem;
+    width: 156px;
+    max-height: 104px;
+    transform: translate(-50%, -50%);
+    overflow: hidden;
+}
+
+.block-card__diamond-text .block-card__title {
+    display: -webkit-box;
+    margin: 0;
+    overflow: hidden;
+    font-size: 0.8rem;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+}
+
+.block-card__diamond-text .block-card__subtitle {
+    margin: 0;
+}
+
+.block-card__kind {
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #5eead4;
+}
+
+.block-card__badges {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    gap: 0.25rem;
+}
+
+.block-card__badges .block-card__start,
+.block-card__badges .block-card__errors {
+    margin: 0;
+}
+
+.block-card__branch {
+    position: absolute;
+    top: calc(50% - 1.6rem);
+    font-size: 0.7rem;
+    font-weight: 650;
+    color: #44403c;
+}
+
+.block-card__branch--yes {
+    left: -0.35rem;
+}
+
+.block-card__branch--no {
+    right: -0.2rem;
+}
+
+.block-card--diamond .react-flow__handle {
     z-index: 2;
 }
 
@@ -431,14 +510,6 @@ body {
     margin: 0.15rem 0 0;
     font-size: 0.75rem;
     opacity: 0.65;
-}
-
-.block-card__branches {
-    display: flex;
-    justify-content: space-between;
-    margin: 0.45rem 0 0;
-    font-size: 0.7rem;
-    opacity: 0.7;
 }
 
 .react-flow__handle {

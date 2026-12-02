@@ -1,17 +1,56 @@
 import { Handle, Position } from '@xyflow/react';
+import { nodeSize } from './layout';
+
+function DiamondCard({ data, classes, errors }) {
+    const condition = data.type === 'condition';
+    const { width, height } = nodeSize(data);
+
+    return (
+        <article className={`${classes} block-card--diamond`} style={{ width, height }} title={data.title}>
+            <svg className="block-card__shape" viewBox="0 0 280 180" preserveAspectRatio="none" aria-hidden="true">
+                <polygon points="140,2 278,90 140,178 2,90" />
+            </svg>
+            <Handle type="target" position={Position.Top} />
+            {data.isStart || errors.length > 0 ? (
+                <div className="block-card__badges">
+                    {data.isStart ? <span className="block-card__start">Start</span> : null}
+                    {errors.length > 0 ? <span className="block-card__errors">{errors.length}</span> : null}
+                </div>
+            ) : null}
+            <div className="block-card__diamond-text">
+                <span className="block-card__kind">{condition ? 'IF' : 'SWITCH'}</span>
+                <h3 className="block-card__title">{data.title}</h3>
+                {!condition && data.subtitle ? <p className="block-card__subtitle">{data.subtitle}</p> : null}
+            </div>
+            {condition ? (
+                <>
+                    <span className="block-card__branch block-card__branch--yes">yes</span>
+                    <span className="block-card__branch block-card__branch--no">no</span>
+                    <Handle type="source" id="yes" position={Position.Left} title="Drag the yes arrow" />
+                    <Handle type="source" id="no" position={Position.Right} title="Drag the no arrow" />
+                </>
+            ) : (
+                <Handle type="source" id="case" position={Position.Bottom} title="Drag to the next step" />
+            )}
+        </article>
+    );
+}
 
 export function BlockCard({ data, selected }) {
     const errors = Array.isArray(data.errors) ? data.errors : [];
     const processStep = Object.prototype.hasOwnProperty.call(data, 'key') && data.key;
-    const gate = processStep && (data.type === 'condition' || data.type === 'switch');
+    const diamond = processStep && (data.type === 'condition' || data.type === 'switch');
     const classes = [
         'block-card',
         data.variant === 'light' ? 'block-card--light' : 'block-card--dark',
         data.ghost ? 'block-card--ghost' : '',
         selected || data.selected ? 'block-card--selected' : '',
         errors.length > 0 ? 'block-card--error' : '',
-        gate ? 'block-card--gate' : '',
     ].filter(Boolean).join(' ');
+
+    if (diamond) {
+        return <DiamondCard data={data} classes={classes} errors={errors} />;
+    }
 
     const date = data.date
         ? new Date(data.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
@@ -26,9 +65,6 @@ export function BlockCard({ data, selected }) {
                     <h3 className="block-card__title">{data.title}</h3>
                     {data.type ? <p className="block-card__type">Type · {data.type}</p> : null}
                     {data.subtitle ? <p className="block-card__subtitle">{data.subtitle}</p> : null}
-                    {data.type === 'condition' ? (
-                        <p className="block-card__branches"><span>yes</span><span>no</span></p>
-                    ) : null}
                 </>
             ) : (
                 <>
@@ -39,19 +75,11 @@ export function BlockCard({ data, selected }) {
                 </>
             )}
             {errors.length > 0 ? <span className="block-card__errors">{errors.length}</span> : null}
-            {processStep && data.type === 'condition' ? (
-                <>
-                    <Handle type="source" id="yes" position={Position.Bottom} style={{ left: '22%' }} title="Drag the yes arrow" />
-                    <Handle type="source" id="no" position={Position.Bottom} style={{ left: '78%' }} title="Drag the no arrow" />
-                </>
-            ) : null}
-            {processStep && data.type === 'switch' ? (
-                <Handle type="source" id="case" position={Position.Bottom} title="Drag to the next step" />
-            ) : null}
-            {processStep && data.type !== 'condition' && data.type !== 'switch' ? (
+            {processStep ? (
                 <Handle type="source" id="next" position={Position.Bottom} title="Drag to the next step" />
-            ) : null}
-            {!processStep ? <Handle type="source" position={Position.Bottom} /> : null}
+            ) : (
+                <Handle type="source" position={Position.Bottom} />
+            )}
         </article>
     );
 }
