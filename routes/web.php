@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\FlowController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth')->group(function () {
@@ -7,7 +8,5 @@ Route::middleware('auth')->group(function () {
         return view('welcome');
     });
 
-    Route::get('/flows/{customer}', function () {
-        return 'flow';
-    })->name('flows.show');
+    Route::get('/flows/{customer}', [FlowController::class, 'show'])->name('flows.show');
 });

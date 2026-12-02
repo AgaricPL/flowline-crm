@@ -1,0 +1,128 @@
+@import 'tailwindcss';
+@import '@xyflow/react/dist/style.css';
+
+html,
+body {
+    height: 100%;
+}
+
+.canvas-body {
+    margin: 0;
+    display: flex;
+    min-height: 100%;
+    flex-direction: column;
+    background: #f4f1ea;
+    color: #1c1917;
+    font-family: ui-sans-serif, system-ui, sans-serif;
+}
+
+.canvas-bar {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    height: 3.5rem;
+    padding: 0 1.25rem;
+    background: #1c1917;
+    color: #fafaf9;
+}
+
+.canvas-bar a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.canvas-bar__brand {
+    font-weight: 650;
+}
+
+.canvas-bar__nav {
+    display: flex;
+    gap: 1rem;
+}
+
+.canvas-bar__user {
+    margin-left: auto;
+}
+
+.canvas-bar button {
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+.canvas-main,
+#flow-root,
+.flow-canvas {
+    flex: 1;
+    min-height: 0;
+    height: 100%;
+}
+
+.flow-canvas {
+    position: relative;
+}
+
+.flow-canvas__layout {
+    position: absolute;
+    z-index: 5;
+    top: 0.75rem;
+    right: 0.75rem;
+    border: 1px solid #d6d3d1;
+    border-radius: 0.5rem;
+    background: #fff;
+    padding: 0.4rem 0.7rem;
+    cursor: pointer;
+}
+
+.block-card {
+    width: 220px;
+    border: 1px solid #292524;
+    border-radius: 0.75rem;
+    padding: 0.75rem 0.85rem;
+    background: #292524;
+    color: #fafaf9;
+}
+
+.block-card--light {
+    background: #fff;
+    color: #1c1917;
+}
+
+.block-card--ghost {
+    border-style: dashed;
+    opacity: 0.55;
+}
+
+.block-card--error {
+    outline: 2px solid #dc2626;
+}
+
+.block-card--selected {
+    outline: 2px solid #0f766e;
+}
+
+.block-card__icon,
+.block-card__subtitle,
+.block-card__date {
+    font-size: 0.75rem;
+    opacity: 0.75;
+}
+
+.block-card__title {
+    font-weight: 650;
+}
+
+.block-card__start,
+.block-card__errors {
+    display: inline-block;
+    margin-bottom: 0.25rem;
+    border-radius: 999px;
+    padding: 0.1rem 0.4rem;
+    font-size: 0.7rem;
+}
+
+.block-card__errors {
+    background: #dc2626;
+    color: #fff;
+}
