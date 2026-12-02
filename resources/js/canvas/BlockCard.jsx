@@ -36,7 +36,24 @@ function DiamondCard({ data, classes, errors }) {
     );
 }
 
+function CustomerTurn({ data }) {
+    const initial = (data.title ?? '').trim().charAt(0).toUpperCase() || '?';
+
+    return (
+        <article className="block-card block-card--turn" title={data.title}>
+            <Handle type="target" position={Position.Top} isConnectable={false} />
+            <span className="block-card__avatar" aria-hidden="true">{initial}</span>
+            <span className="block-card__turn-name">{data.title}</span>
+            <Handle type="source" position={Position.Bottom} isConnectable={false} />
+        </article>
+    );
+}
+
 export function BlockCard({ data, selected }) {
+    if (data.kind === 'customer-turn') {
+        return <CustomerTurn data={data} />;
+    }
+
     const errors = Array.isArray(data.errors) ? data.errors : [];
     const processStep = Object.prototype.hasOwnProperty.call(data, 'key') && data.key;
     const diamond = processStep && (data.type === 'condition' || data.type === 'switch');
@@ -78,7 +95,11 @@ export function BlockCard({ data, selected }) {
             {processStep ? (
                 <Handle type="source" id="next" position={Position.Bottom} title="Drag to the next step" />
             ) : (
-                <Handle type="source" position={Position.Bottom} />
+                <>
+                    <Handle type="source" position={Position.Bottom} />
+                    <Handle type="source" id="reply-out" position={Position.Right} className="block-card__reply-handle" style={{ top: '35%' }} />
+                    <Handle type="target" id="reply-in" position={Position.Right} className="block-card__reply-handle" style={{ top: '65%' }} />
+                </>
             )}
         </article>
     );
