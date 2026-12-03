@@ -40,7 +40,7 @@ Most CRMs show customer history as a flat list. People think in flows: "I emaile
 | Area | Choice | Why |
 |---|---|---|
 | Framework | Laravel 13 | Familiar, batteries included |
-| Language | PHP 8.3+ | Required by Laravel 13 |
+| Language | PHP 8.4+ | Required by Laravel 13 |
 | Admin / CRUD | [Filament](https://filamentphp.com/) | Fast CRUD; lives only under `/admin` |
 | Flow canvas | [React Flow (xyflow)](https://reactflow.dev/) | De facto standard for node editors, custom node cards, edges, drag and drop |
 | Auto-layout | [elkjs](https://github.com/kieler/elkjs) | Clean vertical layout for if / switch branches |
@@ -320,7 +320,7 @@ Local install, once Rafał wants the app running, follows `README.md`: `composer
 
 ## Suggested implementation plan (proposal)
 
-This plan is a proposal to discuss, not an approved schedule. Adjust it with Rafał before writing any code.
+The MVP design in `docs/design/` overrides this section. The steps below are the original proposal, kept so the brief still shows how the work was first framed.
 
 ### Phase 1 — Skeleton, Filament CRUD and seeders
 

@@ -1,0 +1,62 @@
+version: 1
+name: "Offer follow-up"
+description: "What we do after sending an offer to a new lead."
+start: offer_sent
+
+steps:
+  offer_sent:
+    type: action
+    title: "Send the offer by email"
+    channel: email
+    next: wait_reply
+
+  wait_reply:
+    type: wait
+    title: "Wait for a reply"
+    duration: "5 days"
+    next: replied
+
+  replied:
+    type: condition
+    title: "Did the customer reply?"
+    yes: what_they_want
+    no: follow_up
+
+  what_they_want:
+    type: switch
+    title: "What did the customer ask for?"
+    cases:
+      - when: "A demo"
+        next: book_meeting
+      - when: "A price"
+        next: send_quote
+      - when: "Something else"
+        next: call_customer
+
+  follow_up:
+    type: action
+    title: "Send a short follow-up"
+    channel: email
+    next: end
+
+  book_meeting:
+    type: action
+    title: "Book a meeting"
+    channel: meeting
+    next: end
+
+  send_quote:
+    type: action
+    title: "Send a quote"
+    channel: email
+    next: end
+
+  call_customer:
+    type: action
+    title: "Call the customer"
+    channel: phone
+    next: end
+
+  end:
+    type: end
+    title: "Done"

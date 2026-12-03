@@ -1,0 +1,13 @@
+version: 1
+name: "Switch"
+start: pick
+steps:
+  pick:
+    type: switch
+    title: "What did they ask for?"
+    cases:
+      - when: "A demo"
+        next: done
+  done:
+    type: end
+    title: "Done"
