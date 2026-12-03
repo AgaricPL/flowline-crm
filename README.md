@@ -6,6 +6,14 @@ The data model stays ordinary: customers (business or individual) with several e
 
 The project is at version 0.1.0 and is in early development. It is built with Laravel 13. Admin CRUD lives in Filament under `/admin`. The canvases are separate React views, with elkjs for layout, and are not rendered inside Filament.
 
+## Where this is going
+
+The goal of this repository: read the business logic of an existing Laravel application as a diagram, change the diagram, and have an AI assistant change the code to match.
+
+![Code to diagram to code loop](docs/images/code-diagram-loop.svg)
+
+This loop is not built yet. What exists today and the planned phases are in [`docs/ROADMAP.md`](docs/ROADMAP.md).
+
 ## Requirements
 
 - PHP 8.4+ with the `intl`, `pdo_*`, `mbstring` extensions
