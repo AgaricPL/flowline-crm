@@ -1,0 +1,6 @@
+version: 1
+name: "Missing start"
+steps:
+  only:
+    type: end
+    title: "Done"

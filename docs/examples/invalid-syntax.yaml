@@ -1,0 +1,7 @@
+version: 1
+name: "Broken indentation"
+start: first
+steps:
+  first:
+    type: action
+   title: "Bad indent"

@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://flowline-crm.example/process.schema.json",
+  "title": "FlowLine process",
+  "description": "A descriptive sales process. This schema checks the shape of one file. It cannot check that every next, yes, no or case next names an existing step, or that every step is reachable from start.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "name", "start", "steps"],
+  "properties": {
+    "version": { "const": 1 },
+    "name": { "type": "string", "minLength": 1 },
+    "description": { "type": "string" },
+    "start": { "type": "string", "minLength": 1 },
+    "steps": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[a-z0-9_]+$": { "$ref": "#/$defs/step" }
+      }
+    }
+  },
+  "$defs": {
+    "step": {
+      "oneOf": [
+        { "$ref": "#/$defs/action" },
+        { "$ref": "#/$defs/condition" },
+        { "$ref": "#/$defs/switch" },
+        { "$ref": "#/$defs/wait" },
+        { "$ref": "#/$defs/end" }
+      ]
+    },
+    "action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "title", "next"],
+      "properties": {
+        "type": { "const": "action" },
+        "title": { "type": "string", "minLength": 1 },
+        "description": { "type": "string" },
+        "channel": { "enum": ["email", "phone", "sms", "meeting"] },
+        "next": { "type": "string", "minLength": 1 }
+      }
+    },
+    "condition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "title", "yes", "no"],
+      "properties": {
+        "type": { "const": "condition" },
+        "title": { "type": "string", "minLength": 1 },
+        "description": { "type": "string" },
+        "yes": { "type": "string", "minLength": 1 },
+        "no": { "type": "string", "minLength": 1 }
+      }
+    },
+    "switch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "title", "cases"],
+      "properties": {
+        "type": { "const": "switch" },
+        "title": { "type": "string", "minLength": 1 },
+        "description": { "type": "string" },
+        "cases": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["when", "next"],
+            "properties": {
+              "when": { "type": "string", "minLength": 1 },
+              "next": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    },
+    "wait": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "title", "duration", "next"],
+      "properties": {
+        "type": { "const": "wait" },
+        "title": { "type": "string", "minLength": 1 },
+        "description": { "type": "string" },
+        "duration": { "type": "string", "pattern": "^[0-9]+ (minute|minutes|hour|hours|day|days|week|weeks)$" },
+        "next": { "type": "string", "minLength": 1 }
+      }
+    },
+    "end": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "title"],
+      "properties": {
+        "type": { "const": "end" },
+        "title": { "type": "string", "minLength": 1 },
+        "description": { "type": "string" }
+      }
+    }
+  }
+}

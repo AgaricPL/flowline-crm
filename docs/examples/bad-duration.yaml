@@ -1,0 +1,12 @@
+version: 1
+name: "Bad duration"
+start: wait
+steps:
+  wait:
+    type: wait
+    title: "Wait"
+    duration: "soon"
+    next: done
+  done:
+    type: end
+    title: "Done"

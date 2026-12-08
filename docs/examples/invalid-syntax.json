@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "name": "Broken",
+  "start": "first",
+  "steps": {
+    "first": { "type": "end", "title": "Done" },
+  }
+}
