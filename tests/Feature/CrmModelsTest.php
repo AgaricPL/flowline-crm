@@ -5,6 +5,7 @@ use App\Enums\CustomerType;
 use App\Models\Customer;
 use App\Models\CustomerContact;
 use App\Models\Interaction;
+use Illuminate\Support\Facades\DB;
 
 it('stores a customer with several emails and phones', function () {
     $customer = Customer::factory()
@@ -74,6 +75,16 @@ it('drops company-only details when a company becomes an individual', function (
         ->tax_id->toBeNull()
         ->website->toBeNull()
         ->city->toBe('Lodz');
+});
+
+it('keeps a tax ID an individual already had when the type does not change', function () {
+    $customer = Customer::factory()->individual()->create();
+    // Saved through the old form, which offered a tax ID for every type.
+    DB::table('customers')->where('id', $customer->id)->update(['tax_id' => '5260001111']);
+
+    $customer->fresh()->update(['notes' => 'Sole trader']);
+
+    expect($customer->fresh()->tax_id)->toBe('5260001111');
 });
 
 it('shows the website host without www, with or without a scheme', function () {

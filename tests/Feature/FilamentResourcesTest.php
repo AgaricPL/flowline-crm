@@ -2,6 +2,7 @@
 
 use App\Filament\Resources\Customers\CustomerResource;
 use App\Filament\Resources\Customers\Pages\CreateCustomer;
+use App\Filament\Resources\Customers\Pages\EditCustomer;
 use App\Filament\Resources\Customers\Pages\ListCustomers;
 use App\Filament\Resources\Interactions\Pages\CreateInteraction;
 use App\Filament\Resources\Processes\Pages\ListProcesses;
@@ -222,6 +223,33 @@ it('finds a customer by email, city or last name', function () {
         ->assertCanNotSeeTableRecords([$company])
         ->searchTable('Lovelace')
         ->assertCanSeeTableRecords([$person]);
+});
+
+it('switches a company to an individual in the edit form and drops company-only details', function () {
+    $this->actingAs(User::factory()->create());
+
+    $customer = Customer::factory()->create(['name' => 'Acme Ltd', 'tax_id' => '5260001111', 'website' => 'acme.test']);
+
+    livewire(EditCustomer::class, ['record' => $customer->getRouteKey()])
+        ->fillForm(['type' => CustomerType::Individual, 'first_name' => 'Jan', 'last_name' => 'Kowalski'])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($customer->fresh())
+        ->type->toBe(CustomerType::Individual)
+        ->name->toBe('Jan Kowalski')
+        ->tax_id->toBeNull()
+        ->website->toBeNull();
+
+    livewire(EditCustomer::class, ['record' => $customer->getRouteKey()])
+        ->fillForm(['type' => CustomerType::Business, 'name' => 'Kowalski Consulting'])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($customer->fresh())
+        ->name->toBe('Kowalski Consulting')
+        ->first_name->toBeNull()
+        ->last_name->toBeNull();
 });
 
 it('rejects a contact person name longer than the column', function () {
