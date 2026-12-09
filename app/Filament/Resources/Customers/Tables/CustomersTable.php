@@ -46,6 +46,8 @@ class CustomersTable
                     ->label('Contact person')
                     ->getStateUsing(fn (Customer $record): ?string => $record->contacts->pluck('name')->filter()->unique()->join(', ') ?: null)
                     ->placeholder('—')
+                    ->searchable(query: fn (Builder $query, string $search): Builder => $query->whereHas('contacts', fn (Builder $contacts) => $contacts
+                        ->where('name', 'like', '%'.$search.'%')))
                     ->toggleable(),
                 TextColumn::make('city')
                     ->placeholder('—')

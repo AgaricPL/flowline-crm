@@ -1,5 +1,6 @@
 <?php
 
+use App\Filament\Resources\Customers\CustomerResource;
 use App\Filament\Resources\Customers\Pages\CreateCustomer;
 use App\Filament\Resources\Customers\Pages\ListCustomers;
 use App\Filament\Resources\Interactions\Pages\CreateInteraction;
@@ -221,4 +222,34 @@ it('finds a customer by email, city or last name', function () {
         ->assertCanNotSeeTableRecords([$company])
         ->searchTable('Lovelace')
         ->assertCanSeeTableRecords([$person]);
+});
+
+it('finds a company by the name of its contact person', function () {
+    $this->actingAs(User::factory()->create());
+
+    $company = Customer::factory()->create(['name' => 'Northwind']);
+    CustomerContact::factory()->create(['customer_id' => $company->id, 'name' => 'Anna Smith']);
+    $other = Customer::factory()->create(['name' => 'Contoso']);
+
+    livewire(ListCustomers::class)
+        ->searchTable('Anna Smith')
+        ->assertCanSeeTableRecords([$company])
+        ->assertCanNotSeeTableRecords([$other]);
+});
+
+it('finds customers in global search by profile fields and contacts', function () {
+    $this->actingAs(User::factory()->create());
+
+    $company = Customer::factory()->create(['name' => 'Northwind', 'tax_id' => '5260001111', 'city' => 'Gdansk']);
+    CustomerContact::factory()->create(['customer_id' => $company->id, 'value' => 'orders@northwind.test', 'name' => 'Anna Smith']);
+    $person = Customer::factory()->individual()->create(['first_name' => 'Ada', 'last_name' => 'Lovelace', 'city' => 'Krakow']);
+
+    $titles = fn (string $search): array => CustomerResource::getGlobalSearchResults($search)
+        ->map(fn ($result): string => (string) $result->title)
+        ->all();
+
+    expect($titles('5260001111'))->toBe(['Northwind'])
+        ->and($titles('Krakow'))->toBe([$person->name])
+        ->and($titles('orders@northwind'))->toBe(['Northwind'])
+        ->and($titles('Anna Smith'))->toBe(['Northwind']);
 });

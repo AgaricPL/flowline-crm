@@ -26,13 +26,14 @@ return new class extends Migration
         DB::table('customers')
             ->where('type', 'individual')
             ->whereNull('first_name')
-            ->orderBy('id')
-            ->each(function (object $customer): void {
-                $parts = preg_split('/\s+/', trim($customer->name), 2);
+            // eachById pages by id, so rows that leave the whereNull filter
+            // while they are updated do not shift the next page (each() uses OFFSET).
+            ->eachById(function (object $customer): void {
+                $parts = preg_split('/\s+/', trim((string) $customer->name), 2);
 
                 DB::table('customers')->where('id', $customer->id)->update([
-                    'first_name' => $parts[0] ?? null,
-                    'last_name' => $parts[1] ?? null,
+                    'first_name' => filled($parts[0] ?? null) ? $parts[0] : null,
+                    'last_name' => filled($parts[1] ?? null) ? $parts[1] : null,
                 ]);
             });
     }

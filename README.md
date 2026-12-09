@@ -41,6 +41,8 @@ composer run dev
 
 `composer run dev` starts the PHP server and the Vite frontend together. You can also run `php artisan serve` and `npm run dev` in two terminals.
 
+Upgrading an existing database: `php artisan migrate` adds the customer profile fields and fills in the first and last name of existing private customers by splitting their name at the first space ("Ada King Lovelace" becomes "Ada" and "King Lovelace"). Check one-word names afterwards: they get a first name only.
+
 ## Logging in
 
 In local development the seeder creates `admin@example.com` with the password `password`. Change that password. Anywhere else, create an admin with `php artisan make:filament-user`. It asks for a name, an email and a password.
