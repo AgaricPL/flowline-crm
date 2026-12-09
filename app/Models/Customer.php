@@ -25,9 +25,17 @@ class Customer extends Model implements Block
     protected static function booted(): void
     {
         static::saving(function (Customer $customer): void {
+            // The form hides the other type's fields and does not save them,
+            // so clear them here instead of keeping values nobody can edit.
             if ($customer->type !== CustomerType::Individual) {
+                $customer->first_name = null;
+                $customer->last_name = null;
+
                 return;
             }
+
+            $customer->tax_id = null;
+            $customer->website = null;
 
             $fullName = trim(($customer->first_name ?? '').' '.($customer->last_name ?? ''));
 
@@ -57,7 +65,7 @@ class Customer extends Model implements Block
             return null;
         }
 
-        return rtrim(preg_replace('#^https?://(www\.)?#i', '', $this->website), '/');
+        return rtrim(preg_replace('#^(https?://)?(www\.)?#i', '', $this->website), '/');
     }
 
     /**

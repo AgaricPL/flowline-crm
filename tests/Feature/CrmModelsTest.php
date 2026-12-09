@@ -53,6 +53,34 @@ it('keeps the company name as typed', function () {
     expect($customer->fresh()->name)->toBe('Acme Ltd');
 });
 
+it('drops the person name when an individual becomes a company', function () {
+    $customer = Customer::factory()->individual()->create(['first_name' => 'Ada', 'last_name' => 'Lovelace']);
+
+    $customer->update(['type' => CustomerType::Business, 'name' => 'Analytical Engines Ltd']);
+
+    expect($customer->fresh())
+        ->name->toBe('Analytical Engines Ltd')
+        ->first_name->toBeNull()
+        ->last_name->toBeNull();
+});
+
+it('drops company-only details when a company becomes an individual', function () {
+    $customer = Customer::factory()->create(['name' => 'Acme Ltd', 'tax_id' => '5260001111', 'website' => 'acme.test', 'city' => 'Lodz']);
+
+    $customer->update(['type' => CustomerType::Individual, 'first_name' => 'Jan', 'last_name' => 'Kowalski']);
+
+    expect($customer->fresh())
+        ->name->toBe('Jan Kowalski')
+        ->tax_id->toBeNull()
+        ->website->toBeNull()
+        ->city->toBe('Lodz');
+});
+
+it('shows the website host without www, with or without a scheme', function () {
+    expect(Customer::factory()->make(['website' => 'https://www.acme.test/'])->websiteHost())->toBe('acme.test')
+        ->and(Customer::factory()->make(['website' => 'www.acme.test'])->websiteHost())->toBe('acme.test');
+});
+
 it('summarises the address and leaves out empty parts', function () {
     $customer = Customer::factory()->make(['address_line' => null, 'postal_code' => null, 'city' => 'Lodz', 'country' => 'Poland']);
 

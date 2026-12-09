@@ -224,6 +224,21 @@ it('finds a customer by email, city or last name', function () {
         ->assertCanSeeTableRecords([$person]);
 });
 
+it('rejects a contact person name longer than the column', function () {
+    $this->actingAs(User::factory()->create());
+
+    livewire(CreateCustomer::class)
+        ->fillForm([
+            'type' => CustomerType::Business,
+            'name' => 'Northwind',
+            'contacts' => [
+                ['kind' => 'email', 'value' => 'orders@northwind.test', 'label' => 'work', 'name' => str_repeat('a', 256)],
+            ],
+        ])
+        ->call('create')
+        ->assertHasFormErrors(['contacts.0.name' => 'max']);
+});
+
 it('finds a company by the name of its contact person', function () {
     $this->actingAs(User::factory()->create());
 

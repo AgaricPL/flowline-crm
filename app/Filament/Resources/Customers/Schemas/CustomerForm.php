@@ -99,7 +99,8 @@ class CustomerForm
                                     ->tel(fn (Get $get): bool => ! self::isEmail($get)),
                                 TextInput::make('name')
                                     ->label('Contact person')
-                                    ->placeholder('Anna Smith, sales'),
+                                    ->placeholder('Anna Smith, sales')
+                                    ->maxLength(255),
                                 TextInput::make('label')
                                     ->required()
                                     ->default('Work')
