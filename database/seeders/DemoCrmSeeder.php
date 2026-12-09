@@ -10,45 +10,45 @@ use App\Models\Customer;
 use App\Models\CustomerContact;
 use App\Models\Interaction;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
 class DemoCrmSeeder extends Seeder
 {
     public function run(): void
     {
-        $faker = fake('en_US');
-
         foreach (range(1, 3) as $ignored) {
-            $this->seedCustomer(CustomerType::Business, $faker->company(), $faker->numerify('##########'));
+            $this->seedCustomer(Customer::factory()->business()->create());
         }
 
         foreach (range(1, 3) as $ignored) {
-            $this->seedCustomer(CustomerType::Individual, $faker->name(), null);
+            $this->seedCustomer(Customer::factory()->individual()->create());
         }
     }
 
-    private function seedCustomer(CustomerType $type, string $name, ?string $taxId): void
+    private function seedCustomer(Customer $customer): void
     {
         $faker = fake('en_US');
-
-        $customer = Customer::factory()->create([
-            'type' => $type,
-            'name' => $name,
-            'tax_id' => $taxId,
-            'notes' => $faker->optional()->sentence(),
-        ]);
+        $isBusiness = $customer->type === CustomerType::Business;
+        $domain = $isBusiness ? (parse_url($customer->websiteUrl(), PHP_URL_HOST) ?? 'example.com') : 'example.org';
 
         foreach (range(1, random_int(1, 3)) as $index) {
+            $person = $isBusiness ? $faker->firstName().' '.$faker->lastName() : null;
+
             CustomerContact::factory()->create([
                 'customer_id' => $customer->id,
+                'name' => $person,
                 'kind' => ContactKind::Email,
-                'value' => $faker->userName().'.'.$customer->id.'.'.$index.'@'.$faker->randomElement(['example.com', 'example.org']),
-                'label' => $faker->randomElement(['work', 'personal']),
+                'value' => $isBusiness
+                    ? strtolower(Str::before($person, ' ')).'.'.$customer->id.'.'.$index.'@'.$domain
+                    : strtolower($customer->first_name).'.'.$customer->id.'.'.$index.'@'.$domain,
+                'label' => $isBusiness ? 'work' : $faker->randomElement(['work', 'personal']),
             ]);
         }
 
         foreach (range(1, random_int(1, 2)) as $index) {
             CustomerContact::factory()->create([
                 'customer_id' => $customer->id,
+                'name' => $isBusiness && $index === 1 ? $faker->firstName().' '.$faker->lastName() : null,
                 'kind' => ContactKind::Phone,
                 'value' => $faker->numerify('+1 ### ### ####'),
                 'label' => $index === 1 ? 'mobile' : 'office',
