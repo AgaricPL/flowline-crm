@@ -27,9 +27,10 @@ class Customer extends Model implements Block
         static::saving(function (Customer $customer): void {
             // The form hides the other type's fields and does not save them, so
             // clear them when the type changes instead of keeping values nobody
-            // can edit. Only on a type change: individuals saved through the old
-            // form may legitimately have a tax ID, which an unrelated edit must keep.
-            $typeChanged = $customer->exists && $customer->isDirty('type');
+            // can edit. Only on create or a type change: individuals saved through
+            // the old form may legitimately have a tax ID, which an unrelated edit
+            // must keep.
+            $typeChanged = ! $customer->exists || $customer->isDirty('type');
 
             if ($customer->type === CustomerType::Business) {
                 if ($typeChanged) {

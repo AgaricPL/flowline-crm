@@ -51,7 +51,9 @@ it('builds the name of an individual from the first and last name', function () 
 it('keeps the company name as typed', function () {
     $customer = Customer::factory()->create(['name' => 'Acme Ltd', 'first_name' => 'Ignored']);
 
-    expect($customer->fresh()->name)->toBe('Acme Ltd');
+    expect($customer->fresh())
+        ->name->toBe('Acme Ltd')
+        ->first_name->toBeNull();
 });
 
 it('drops the person name when an individual becomes a company', function () {
