@@ -2,7 +2,7 @@
 
 FlowLine CRM is a small open-source Laravel CRM that shows every customer conversation as a visual flow. Emails, phone calls, SMS messages and meetings become cards on a vertical canvas, connected with arrows, so you can see who wrote first, what got a reply, and what is still waiting.
 
-The data model stays ordinary: customers (business or individual) with several emails and phone numbers, plus a dated history of interactions. The main view is a fairly rigid, Resend-style canvas that you can still drag into place. Replies are linked to the message they answer and appear as arrows. Sales processes with yes/no conditions and multi-way choices can be drawn, imported from a descriptive YAML or JSON file, and edited without losing the uploaded original.
+The data model stays ordinary: customers are companies (name, tax ID, website, address) or private people (first and last name), each with a short note on who they are, several emails and phone numbers with the person you talk to, plus a dated history of interactions. The main view is a fairly rigid, Resend-style canvas that you can still drag into place. Replies are linked to the message they answer and appear as arrows. Sales processes with yes/no conditions and multi-way choices can be drawn, imported from a descriptive YAML or JSON file, and edited without losing the uploaded original.
 
 The project is at version 0.1.0 and is in early development. It is built with Laravel 13. Admin CRUD lives in Filament under `/admin`. The canvases are separate React views, with elkjs for layout, and are not rendered inside Filament.
 

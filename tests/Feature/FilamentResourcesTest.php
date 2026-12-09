@@ -5,7 +5,9 @@ use App\Filament\Resources\Customers\Pages\ListCustomers;
 use App\Filament\Resources\Interactions\Pages\CreateInteraction;
 use App\Filament\Resources\Processes\Pages\ListProcesses;
 use App\Filament\Resources\Processes\ProcessResource;
+use App\Enums\CustomerType;
 use App\Models\Customer;
+use App\Models\CustomerContact;
 use App\Models\Process;
 use App\Models\User;
 
@@ -85,7 +87,8 @@ it('rejects a contact email that is not an email address', function () {
     livewire(CreateCustomer::class)
         ->fillForm([
             'type' => 'individual',
-            'name' => 'Ada',
+            'first_name' => 'Ada',
+            'last_name' => 'Lovelace',
             'contacts' => [
                 ['kind' => 'email', 'value' => 'not-an-email', 'label' => 'Work'],
             ],
@@ -120,4 +123,102 @@ it('rejects an email interaction that is missing meta keys', function () {
         ])
         ->call('create')
         ->assertHasFormErrors(['meta']);
+});
+
+it('creates an individual from a first and last name', function () {
+    $this->actingAs(User::factory()->create());
+
+    livewire(CreateCustomer::class)
+        ->fillForm([
+            'type' => 'individual',
+            'first_name' => 'Ada',
+            'last_name' => 'Lovelace',
+            'notes' => 'Freelance designer, met at a meetup',
+            'contacts' => [
+                ['kind' => 'email', 'value' => 'ada@example.org', 'label' => 'Personal'],
+            ],
+        ])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    $customer = Customer::query()->where('last_name', 'Lovelace')->sole();
+
+    expect($customer->name)->toBe('Ada Lovelace')
+        ->and($customer->type)->toBe(CustomerType::Individual);
+});
+
+it('requires a first and last name for an individual', function () {
+    $this->actingAs(User::factory()->create());
+
+    livewire(CreateCustomer::class)
+        ->fillForm([
+            'type' => 'individual',
+            'contacts' => [],
+        ])
+        ->call('create')
+        ->assertHasFormErrors(['first_name' => 'required', 'last_name' => 'required']);
+});
+
+it('creates a company with a website, an address and a contact person', function () {
+    $this->actingAs(User::factory()->create());
+
+    livewire(CreateCustomer::class)
+        ->fillForm([
+            'type' => 'business',
+            'name' => 'Northwind',
+            'tax_id' => '5250001009',
+            'website' => 'northwind.test',
+            'address_line' => 'Main Street 1',
+            'postal_code' => '00-001',
+            'city' => 'Warsaw',
+            'country' => 'Poland',
+            'contacts' => [
+                ['kind' => 'email', 'value' => 'anna@northwind.test', 'name' => 'Anna Smith', 'label' => 'Work'],
+            ],
+        ])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    $customer = Customer::query()->where('name', 'Northwind')->sole();
+
+    expect($customer->addressSummary())->toBe('Main Street 1, 00-001 Warsaw, Poland')
+        ->and($customer->websiteUrl())->toBe('https://northwind.test')
+        ->and($customer->contacts->first()->name)->toBe('Anna Smith');
+
+    livewire(ListCustomers::class)
+        ->assertSee('Warsaw')
+        ->assertSee('Anna Smith')
+        ->assertSee('northwind.test');
+});
+
+it('rejects a website that is not an address', function () {
+    $this->actingAs(User::factory()->create());
+
+    livewire(CreateCustomer::class)
+        ->fillForm([
+            'type' => 'business',
+            'name' => 'Northwind',
+            'website' => 'not a website',
+            'contacts' => [],
+        ])
+        ->call('create')
+        ->assertHasFormErrors(['website']);
+});
+
+it('finds a customer by email, city or last name', function () {
+    $this->actingAs(User::factory()->create());
+
+    $company = Customer::factory()->create(['name' => 'Northwind', 'city' => 'Gdansk']);
+    CustomerContact::factory()->create(['customer_id' => $company->id, 'value' => 'orders@northwind.test']);
+    $person = Customer::factory()->individual()->create(['first_name' => 'Ada', 'last_name' => 'Lovelace', 'city' => 'Krakow']);
+
+    livewire(ListCustomers::class)
+        ->searchTable('orders@northwind')
+        ->assertCanSeeTableRecords([$company])
+        ->assertCanNotSeeTableRecords([$person])
+        ->searchTable('Krakow')
+        ->assertCanSeeTableRecords([$person])
+        ->assertCanNotSeeTableRecords([$company])
+        ->searchTable('Lovelace')
+        ->assertCanSeeTableRecords([$person]);
 });

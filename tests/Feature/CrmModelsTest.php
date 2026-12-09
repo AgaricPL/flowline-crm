@@ -38,3 +38,24 @@ it('deletes contacts and interactions with the customer', function () {
     $customer->delete();
     expect(Interaction::count())->toBe(0);
 });
+
+it('builds the name of an individual from the first and last name', function () {
+    $customer = Customer::factory()->individual()->create(['first_name' => 'Grace', 'last_name' => 'Hopper']);
+
+    $customer->update(['last_name' => 'Brewster Hopper']);
+
+    expect($customer->fresh()->name)->toBe('Grace Brewster Hopper');
+});
+
+it('keeps the company name as typed', function () {
+    $customer = Customer::factory()->create(['name' => 'Acme Ltd', 'first_name' => 'Ignored']);
+
+    expect($customer->fresh()->name)->toBe('Acme Ltd');
+});
+
+it('summarises the address and leaves out empty parts', function () {
+    $customer = Customer::factory()->make(['address_line' => null, 'postal_code' => null, 'city' => 'Lodz', 'country' => 'Poland']);
+
+    expect($customer->addressSummary())->toBe('Lodz, Poland')
+        ->and(Customer::factory()->make(['address_line' => null, 'postal_code' => null, 'city' => null, 'country' => null])->addressSummary())->toBeNull();
+});

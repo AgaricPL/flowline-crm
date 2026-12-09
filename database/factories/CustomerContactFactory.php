@@ -19,6 +19,7 @@ class CustomerContactFactory extends Factory
     {
         return [
             'customer_id' => Customer::factory(),
+            'name' => null,
             'kind' => ContactKind::Email,
             'value' => fake()->safeEmail(),
             'label' => 'work',
