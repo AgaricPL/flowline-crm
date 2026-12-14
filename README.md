@@ -8,11 +8,13 @@ The project is at version 0.1.0 and is in early development. It is built with La
 
 ## Where this is going
 
-The goal of this repository: read the business logic of an existing Laravel application as a diagram, change the diagram, and have an AI assistant change the code to match.
+The goal is the full history of contact with a customer. The AI sends the messages, from its own side or from the customer's mailbox. FlowLine does not send email. It records what was sent, when, and which message a reply answers, so a person and the AI see the whole conversation in one place.
+
+Sales processes can be edited here and handed back to the AI as YAML or JSON.
+
+An older plan, reading application code as a diagram and changing the code to match, is described in [`docs/ROADMAP.md`](docs/ROADMAP.md). That is not this goal.
 
 ![Code to diagram to code loop](docs/images/code-diagram-loop.svg)
-
-This loop is not built yet. What exists today and the planned phases are in [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## Requirements
 
