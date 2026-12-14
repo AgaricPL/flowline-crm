@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\CustomerType;
 use App\Filament\Resources\Customers\CustomerResource;
 use App\Filament\Resources\Customers\Pages\CreateCustomer;
 use App\Filament\Resources\Customers\Pages\EditCustomer;
@@ -7,22 +8,29 @@ use App\Filament\Resources\Customers\Pages\ListCustomers;
 use App\Filament\Resources\Interactions\Pages\CreateInteraction;
 use App\Filament\Resources\Processes\Pages\ListProcesses;
 use App\Filament\Resources\Processes\ProcessResource;
-use App\Enums\CustomerType;
 use App\Models\Customer;
 use App\Models\CustomerContact;
 use App\Models\Process;
 use App\Models\User;
+use Filament\Tables\Columns\TextColumn;
 
-it('lists customers with a show timeline action', function () {
+it('lists customers with a show timeline link between type and email', function () {
     $this->actingAs(User::factory()->create());
 
     $customer = Customer::factory()->create();
 
-    livewire(ListCustomers::class)
+    $component = livewire(ListCustomers::class)
         ->assertCanSeeTableRecords([$customer])
-        ->assertTableActionExists('showTimeline')
-        ->assertTableActionHasLabel('showTimeline', 'Show timeline')
-        ->assertTableActionHasUrl('showTimeline', route('timeline.show', $customer), $customer);
+        ->assertTableActionDoesNotExist('showTimeline')
+        ->assertTableColumnExists('timeline', function (TextColumn $column) use ($customer): bool {
+            return $column->getLabel() === 'Show timeline'
+                && $column->getUrl() === route('timeline.show', $customer);
+        }, $customer);
+
+    $names = array_keys($component->instance()->getTable()->getColumns());
+
+    expect(array_search('timeline', $names, true))->toBe(array_search('type', $names, true) + 1)
+        ->and(array_search('email', $names, true))->toBe(array_search('timeline', $names, true) + 1);
 });
 
 it('calls processes diagrams in the admin panel', function () {

@@ -89,11 +89,12 @@ A `BlockEdge` has a source, a target, a direction and an optional label (`"reply
 
 ## Data model
 
-```
-customers ||--o{ customer_contacts
-customers ||--o{ interactions
-interactions ||--o{ interactions   (reply_to)
-processes ||--o{ process_versions
+```mermaid
+erDiagram
+    Customer ||--o{ CustomerContact : has
+    Customer ||--o{ Interaction : "customer_id"
+    Interaction |o--o{ Interaction : "reply_to_id"
+    Process ||--o{ ProcessVersion : has
 ```
 
 ### `customers`
