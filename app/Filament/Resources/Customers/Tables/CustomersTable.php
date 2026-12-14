@@ -6,7 +6,6 @@ use App\Enums\ContactKind;
 use App\Enums\CustomerType;
 use App\Models\Customer;
 use App\Models\CustomerContact;
-use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -33,6 +32,10 @@ class CustomersTable
                 TextColumn::make('type')
                     ->badge()
                     ->color(fn (CustomerType $state): string => $state === CustomerType::Business ? 'info' : 'gray'),
+                TextColumn::make('timeline')
+                    ->label('Show timeline')
+                    ->getStateUsing(fn (): string => 'Show timeline')
+                    ->url(fn (Customer $record): string => route('timeline.show', $record)),
                 TextColumn::make('email')
                     ->label('Email')
                     ->getStateUsing(fn (Customer $record): string => self::contactValues($record, ContactKind::Email))
@@ -78,9 +81,6 @@ class CustomersTable
                     ->options(CustomerType::class),
             ])
             ->recordActions([
-                Action::make('showTimeline')
-                    ->label('Show timeline')
-                    ->url(fn (Customer $record): string => route('timeline.show', $record)),
                 EditAction::make(),
             ])
             ->toolbarActions([

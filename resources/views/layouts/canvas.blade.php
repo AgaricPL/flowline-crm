@@ -13,10 +13,37 @@
 <body class="canvas-body">
     @php
         $nav = [
-            ['Dashboard', route('filament.admin.pages.dashboard'), request()->is('admin')],
-            ['Customers', route('filament.admin.resources.customers.index'), request()->is('admin/customers', 'admin/customers/*', 'timeline', 'timeline/*')],
-            ['Interactions', route('filament.admin.resources.interactions.index'), request()->is('admin/interactions', 'admin/interactions/*')],
-            ['Diagrams', route('processes.index'), request()->is('processes', 'processes/*')],
+            [
+                'label' => 'Dashboard',
+                'href' => route('filament.admin.pages.dashboard'),
+                'active' => request()->is('admin'),
+            ],
+            [
+                'label' => 'Customers',
+                'open' => request()->is('admin/customers', 'admin/customers/*', 'timeline', 'timeline/*'),
+                'children' => [
+                    [
+                        'label' => 'Customers',
+                        'href' => route('filament.admin.resources.customers.index'),
+                        'active' => request()->is('admin/customers', 'admin/customers/*'),
+                    ],
+                    [
+                        'label' => 'Timeline',
+                        'href' => route('timeline.index'),
+                        'active' => request()->is('timeline', 'timeline/*'),
+                    ],
+                ],
+            ],
+            [
+                'label' => 'Interactions',
+                'href' => route('filament.admin.resources.interactions.index'),
+                'active' => request()->is('admin/interactions', 'admin/interactions/*'),
+            ],
+            [
+                'label' => 'Diagrams',
+                'href' => route('processes.index'),
+                'active' => request()->is('processes', 'processes/*'),
+            ],
         ];
     @endphp
     <div class="app-shell">
@@ -24,9 +51,7 @@
             <button type="button" class="app-side__toggle" data-menu-toggle aria-expanded="true">Hide menu</button>
             <a class="app-side__brand" href="{{ route('filament.admin.pages.dashboard') }}">FlowLine</a>
             <nav class="app-side__nav" aria-label="Sections">
-                @foreach ($nav as [$label, $href, $active])
-                    <a href="{{ $href }}" @class(['is-active' => $active]) @if ($active) aria-current="page" @endif>{{ $label }}</a>
-                @endforeach
+                @include('layouts.nav', ['nav' => $nav])
             </nav>
             <div class="app-side__foot">
                 <p class="app-side__user">{{ auth()->user()->name }}</p>
@@ -38,9 +63,7 @@
         </aside>
         <div class="app-main">
             <nav class="app-topnav" aria-label="Sections">
-                @foreach ($nav as [$label, $href, $active])
-                    <a href="{{ $href }}" @class(['is-active' => $active]) @if ($active) aria-current="page" @endif>{{ $label }}</a>
-                @endforeach
+                @include('layouts.nav', ['nav' => $nav])
             </nav>
             <main class="canvas-main">
                 @yield('content')

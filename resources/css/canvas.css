@@ -103,6 +103,63 @@ body {
     background: #fffbeb;
 }
 
+.nav-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.nav-group summary {
+    border-radius: 0.5rem;
+    color: #374151;
+    font-size: 0.875rem;
+    cursor: pointer;
+    list-style: none;
+}
+
+.nav-group summary::-webkit-details-marker {
+    display: none;
+}
+
+.nav-group summary::before {
+    content: "▸";
+    display: inline-block;
+    width: 0.8rem;
+    color: #9ca3af;
+}
+
+.nav-group[open] summary::before {
+    content: "▾";
+}
+
+.app-side__nav .nav-group summary {
+    padding: 0.5rem 0.75rem;
+}
+
+.nav-group__items {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.app-side__nav .nav-group__items {
+    padding-left: 0.85rem;
+}
+
+.app-topnav .nav-group {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.15rem;
+}
+
+.app-topnav .nav-group summary {
+    padding: 0.4rem 0.7rem;
+}
+
+.app-topnav .nav-group__items {
+    flex-direction: row;
+    gap: 0.35rem;
+}
+
 .app-side__foot {
     margin-top: auto;
     padding: 0.85rem 0.75rem 0.25rem;
@@ -163,6 +220,62 @@ body {
     min-height: 0;
 }
 
+.timeline-page {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+}
+
+.timeline-page #flow-root {
+    flex: 1;
+    height: auto;
+}
+
+.timeline-picker {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 0.75rem 1.25rem;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid #e5e7eb;
+    background: #fff;
+}
+
+.timeline-picker form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 0.5rem;
+}
+
+.timeline-picker label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #6b7280;
+}
+
+.timeline-picker input,
+.timeline-picker select {
+    min-width: 14rem;
+    border: 1px solid #e5e7eb;
+    border-radius: 0.5rem;
+    background: #fff;
+    color: #111827;
+    padding: 0.45rem 0.6rem;
+    font: inherit;
+    font-size: 0.875rem;
+}
+
+.timeline-empty {
+    margin: 0;
+    padding: 2rem 1rem;
+    color: #6b7280;
+}
+
 .btn {
     display: inline-flex;
     align-items: center;
@@ -203,6 +316,9 @@ body {
 .btn:focus-visible,
 .app-side__nav a:focus-visible,
 .app-topnav a:focus-visible,
+.nav-group summary:focus-visible,
+.timeline-picker input:focus-visible,
+.timeline-picker select:focus-visible,
 .page__table a:focus-visible {
     outline: 2px solid #d97706;
     outline-offset: 2px;

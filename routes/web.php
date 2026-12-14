@@ -13,6 +13,7 @@ Route::middleware('auth')->group(function () {
         return view('welcome');
     });
 
+    Route::get('/timeline', [TimelineController::class, 'index'])->name('timeline.index');
     Route::get('/timeline/{customer}', [TimelineController::class, 'show'])->name('timeline.show');
     Route::get('/flows/{customer}', fn (Customer $customer) => redirect()->route('timeline.show', $customer, 301));
 
