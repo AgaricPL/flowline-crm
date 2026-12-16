@@ -53,7 +53,7 @@ The process file format must be documented so an AI assistant can generate valid
 
 ## 4. Anti-goals (would make it a failure even if it "works")
 
-- Any proprietary code, real customer data, credentials or `.env` in the repository.
+- Code from other projects, real customer data, credentials or `.env` in the repository.
 - The canvas rendered inside Filament, or Filament assets loaded on canvas pages.
 - An uploaded original file being modified or lost.
 - Edits lost on page refresh, or a full page reload needed to save or to see a validation error.

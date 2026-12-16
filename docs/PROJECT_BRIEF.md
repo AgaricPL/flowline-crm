@@ -10,7 +10,7 @@ FlowLine CRM is a public, open-source portfolio project. It is a small Laravel C
 
 Emails, calls, SMS messages and meetings become cards on a vertical canvas, connected with arrows, so you can see who wrote first, what got a reply, and what is still waiting. The data model stays boring (plain tables). The view is visual, in the style of a modern automation-builder canvas (think Resend or Zapier editors), but for real customer conversations.
 
-This repository must stay public and clean. Do not include proprietary code, credentials, real customer data, or material from other private projects. Start from a fresh git history. Code, comments, commits, pull requests and documentation are in English.
+This repository must stay public and clean. Include only code and text written for this project. Keep credentials and real customer data out. Start from a fresh git history. Code, comments, commits, pull requests and documentation are in English.
 
 ## Why
 
