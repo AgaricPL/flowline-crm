@@ -51,9 +51,9 @@ class InteractionFactory extends Factory
     {
         return $this->state(fn (): array => [
             'type' => InteractionType::Phone,
-            'channel' => '+48 600 000 000',
+            'channel' => '+1 202 555 0100',
             'meta' => [
-                'number' => '+48 600 000 000',
+                'number' => '+1 202 555 0100',
             ],
         ]);
     }
@@ -64,7 +64,7 @@ class InteractionFactory extends Factory
             'type' => InteractionType::Sms,
             'channel' => 'SMS gateway',
             'meta' => [
-                'number' => '+48 600 000 000',
+                'number' => '+1 202 555 0100',
                 'body' => 'Hello',
             ],
         ]);
