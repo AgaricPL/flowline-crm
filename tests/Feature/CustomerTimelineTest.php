@@ -93,8 +93,8 @@ it('keeps a reply arrow to an older message', function () {
 });
 
 it('treats calls, sms and meetings by direction', function () {
-    $a = timelineMessage($this->customer, 'outbound', '2026-11-01 10:00', type: 'phone');
-    $b = timelineMessage($this->customer, 'inbound', '2026-11-02 10:00', type: 'sms');
+    $a = timelineMessage($this->customer, 'outbound', 'yesterday', type: 'phone');
+    $b = timelineMessage($this->customer, 'inbound', 'today', type: 'sms');
 
     expect(timelineEdges(CustomerTimeline::graph($this->customer)))->toBe([
         ($this->node)($a).'>'.($this->turn)(1),

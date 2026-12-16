@@ -74,7 +74,7 @@ it('creates a customer with an email and a phone and lists both', function () {
             'tax_id' => '123',
             'contacts' => [
                 ['kind' => 'email', 'value' => 'ada@northwind.test', 'label' => 'Work'],
-                ['kind' => 'phone', 'value' => '+48 500 100 200', 'label' => 'Mobile'],
+                ['kind' => 'phone', 'value' => '+1 202 555 0142', 'label' => 'Mobile'],
             ],
         ])
         ->call('create')
@@ -88,7 +88,7 @@ it('creates a customer with an email and a phone and lists both', function () {
     livewire(ListCustomers::class)
         ->assertCanSeeTableRecords([$customer])
         ->assertSee('ada@northwind.test')
-        ->assertSee('+48 500 100 200');
+        ->assertSee('+1 202 555 0142');
 });
 
 it('rejects a contact email that is not an email address', function () {
